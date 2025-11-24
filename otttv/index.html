@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>OTT & Telugu TV Hub — Rajesh</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-card: #020817;
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --text-main: #f9fafb;
+      --text-muted: #9ca3af;
+      --border-soft: rgba(148, 163, 184, 0.4);
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 18px 38px rgba(15, 23, 42, 0.9);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, #1f2937 0, transparent 55%),
+        radial-gradient(circle at bottom right, #020617 0, #000 60%);
+      color: var(--text-main);
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      font-size: 1.7rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .logo-pill {
+      font-size: 0.7rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    header p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .search-bar {
+      margin: 12px 0 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-bar input {
+      flex: 1 1 180px;
+      padding: 10px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-soft);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-main);
+      outline: none;
+      font-size: 0.9rem;
+    }
+
+    .search-bar input::placeholder {
+      color: #6b7280;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-soft);
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-muted);
+      transition: all 0.17s ease-out;
+      white-space: nowrap;
+    }
+
+    .pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text-main);
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    section {
+      background: radial-gradient(circle at top left, rgba(148, 163, 184, 0.18), transparent 60%),
+                  rgba(15, 23, 42, 0.98);
+      padding: 14px 14px 16px;
+      border-radius: 22px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      box-shadow: var(--shadow-soft);
+    }
+
+    section h2 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      position: relative;
+      background: radial-gradient(circle at top, rgba(249, 250, 251, 0.1), transparent 55%),
+                  #020617;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 12px 10px 10px;
+      text-align: center;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 210px;
+      transition: transform 0.18s ease-out, box-shadow 0.18s ease-out, border-color 0.18s;
+      cursor: default;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.13), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.18s ease-out;
+      pointer-events: none;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 1);
+      border-color: rgba(249, 250, 251, 0.6);
+    }
+
+    .card:hover::after {
+      opacity: 1;
+    }
+
+    .logo-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 8px 4px 4px;
+      margin-bottom: 4px;
+    }
+
+    .logo-wrapper img {
+      max-width: 90px;
+      max-height: 56px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.7));
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .card-tagline {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      min-height: 28px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      color: #d1d5db;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+
+    .btn-primary {
+      font-size: 0.72rem;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--accent);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      color: #fef2f2;
+      cursor: pointer;
+      transition: background 0.16s ease-out, transform 0.16s ease-out, border-color 0.16s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      border-color: #f9fafb;
+    }
+
+    .btn-primary span.icon {
+      font-size: 0.85rem;
+    }
+
+    .empty-state {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px dashed var(--border-soft);
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    @media (max-width: 640px) {
+      header h1 {
+        font-size: 1.4rem;
+      }
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 420px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>
+        🎬 OTT & TV Hub
+        <span class="logo-pill">Telugu Focus</span>
+      </h1>
+      <p>Launcher-style interface for popular OTT platforms and Telugu TV channels like Star Maa, Gemini, ETV, Zee Telugu, TV9 and more.</p>
+    </header>
+
+    <div class="search-bar">
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="Search Netflix, Hotstar, Star Maa, Gemini Movies, TV9 Telugu..."
+        oninput="applyFilters()"
+      />
+      <div class="filter-pills">
+        <button class="pill active" data-filter="all" onclick="setCategory(this, 'all')">All</button>
+        <button class="pill" data-filter="ott" onclick="setCategory(this, 'ott')">OTT</button>
+        <button class="pill" data-filter="entertainment" onclick="setCategory(this, 'entertainment')">GEC</button>
+        <button class="pill" data-filter="movies" onclick="setCategory(this, 'movies')">Movies</button>
+        <button class="pill" data-filter="news" onclick="setCategory(this, 'news')">News</button>
+        <button class="pill" data-filter="sports" onclick="setCategory(this, 'sports')">Sports</button>
+        <button class="pill" data-filter="kids" onclick="setCategory(this, 'kids')">Kids</button>
+      </div>
+    </div>
+
+    <main>
+      <!-- OTT PLATFORMS -->
+      <section>
+        <h2>OTT Platforms</h2>
+        <p class="subtitle">Tap “Watch / Open” to go to official apps / sites (no pirated streams).</p>
+
+        <div class="grid" id="ottGrid">
+          <!-- Netflix -->
+          <div class="card" data-name="Netflix" data-category="ott">
+            <div class="logo-wrapper">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" alt="Netflix Logo" />
+            </div>
+            <div>
+              <div class="card-title">Netflix</div>
+              <div class="card-tagline">Global OTT with Telugu movies & dubbed content.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">OTT</span>
+              <span class="badge">Subscription</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.netflix.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch / Open
+              </a>
+            </div>
+          </div>
+
+          <!-- Disney+ Hotstar -->
+          <div class="card" data-name="Disney+ Hotstar Star Maa" data-category="ott">
+            <div class="logo-wrapper">
+              <img src="hts.jpg" alt="Disney+ Hotstar Logo" />
+            </div>
+            <div>
+              <div class="card-title">jio Hotstar</div>
+              <div class="card-tagline">Star Maa & Star network shows, movies and sports.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Star Network</span>
+              <span class="badge">OTT</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.hotstar.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch / Open
+              </a>
+            </div>
+          </div>
+
+          <!-- Prime Video -->
+          <div class="card" data-name="Amazon Prime Video Prime" data-category="ott">
+            <div class="logo-wrapper">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/f/f1/Prime_Video.png" alt="Prime Video Logo" />
+            </div>
+            <div>
+              <div class="card-title">Prime Video</div>
+              <div class="card-tagline">Telugu movies, originals & multi-language content.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Prime</span>
+              <span class="badge">OTT</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.primevideo.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch / Open
+              </a>
+            </div>
+          </div>
+
+          <!-- aha -->
+          <div class="card" data-name="Aha Telugu" data-category="ott">
+            <div class="logo-wrapper">
+              <img src="aha.png" alt="aha Logo" />
+            </div>
+            <div>
+              <div class="card-title">aha</div>
+              <div class="card-tagline">Dedicated Telugu OTT – movies, shows & web series.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Telugu</span>
+              <span class="badge">OTT</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.aha.video" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch / Open
+              </a>
+            </div>
+          </div>
+
+          <!-- ZEE5 -->
+          <div class="card" data-name="ZEE5 Zee Telugu Zee Cinemalu" data-category="ott">
+            <div class="logo-wrapper">
+              <img src="zee5.jpg" alt="ZEE5 Logo" />
+            </div>
+            <div>
+              <div class="card-title">ZEE5</div>
+              <div class="card-tagline">Zee Telugu, Zee Cinemalu content & originals.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Zee Network</span>
+              <span class="badge">OTT</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.zee5.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch / Open
+              </a>
+            </div>
+          </div>
+
+          <!-- SonyLIV -->
+          <div class="card" data-name="SonyLIV" data-category="ott">
+            <div class="logo-wrapper">
+              <img src="sonyliv.jpg" alt="SonyLIV Logo" />
+            </div>
+            <div>
+              <div class="card-title">SonyLIV</div>
+              <div class="card-tagline">Sony network content & some Telugu dubbed titles.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">OTT</span>
+              <span class="badge">Subscription</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.sonyliv.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch / Open
+              </a>
+            </div>
+          </div>
+
+                 <!-- Sun NXT -->
+          <div class="card" data-name="Sun NXT Gemini" data-category="ott">
+            <div class="logo-wrapper">
+              <img src="sunnxt.jpg" alt="Sun NXT Logo" />
+            </div>
+            <div>
+              <div class="card-title">Sun NXT</div>
+              <div class="card-tagline">Sun Network OTT – Gemini TV & Gemini Movies.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Regional</span>
+              <span class="badge">OTT</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.sunnxt.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch / Open
+              </a>
+            </div>
+          </div>
+        </div>
+        <div id="ottEmpty" class="empty-state" style="display:none;">
+          No OTT platforms match your search.
+        </div>
+      </section>
+
+      <!-- TELUGU TV CHANNELS -->
+      <section>
+        <h2>Telugu TV Channels</h2>
+        <p class="subtitle">Uses official OTT / websites / YouTube Live only. No third-party pirated sources.</p>
+
+        <div class="grid" id="channelGrid">
+          <!-- Star Maa -->
+          <div class="card" data-name="Star Maa" data-category="entertainment">
+            <div class="logo-wrapper">
+              <img src="star-maa.jpg" alt="Star Maa Logo" />
+            </div>
+            <div>
+              <div class="card-title">Star Maa</div>
+              <div class="card-tagline">Top Telugu GEC with serials & reality shows.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Entertainment</span>
+              <span class="badge">Star Network</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.hotstar.com/in/channels/star-maa/1260000320" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch (Hotstar)
+              </a>
+            </div>
+          </div>
+
+          <!-- Star Maa Movies -->
+          <div class="card" data-name="Star Maa Movies" data-category="movies">
+            <div class="logo-wrapper">
+              <img src="star-maa-movies.jpg" alt="Star Maa Movies Logo" />
+            </div>
+            <div>
+              <div class="card-title">Star Maa Movies</div>
+              <div class="card-tagline">Telugu movie channel from Star network.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Movies</span>
+              <span class="badge">Star Network</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.hotstar.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch (Hotstar)
+              </a>
+            </div>
+          </div>
+
+          <!-- Gemini TV -->
+          <div class="card" data-name="Gemini TV" data-category="entertainment">
+            <div class="logo-wrapper">
+              <img src="gemini-tv.jpg" alt="Gemini TV Logo" />
+            </div>
+            <div>
+              <div class="card-title">Gemini TV</div>
+              <div class="card-tagline">Sun Network’s flagship Telugu GEC.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Entertainment</span>
+              <span class="badge">Sun Network</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.sunnxt.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch (Sun NXT)
+              </a>
+            </div>
+          </div>
+
+          <!-- Gemini Movies -->
+          <div class="card" data-name="Gemini Movies" data-category="movies">
+            <div class="logo-wrapper">
+              <img src="gemini-movies.png" alt="Gemini Movies Logo" />
+            </div>
+            <div>
+              <div class="card-title">Gemini Movies</div>
+              <div class="card-tagline">Dedicated Telugu movie channel.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Movies</span>
+              <span class="badge">Sun Network</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.sunnxt.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch (Sun NXT)
+              </a>
+            </div>
+          </div>
+
+          <!-- Gemini Music -->
+          <div class="card" data-name="Gemini Music" data-category="entertainment">
+            <div class="logo-wrapper">
+              <img src="download (1).jpg" alt="Gemini Music Logo" />
+            </div>
+            <div>
+              <div class="card-title">Gemini Music</div>
+              <div class="card-tagline">Telugu music & youth channel.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Music</span>
+              <span class="badge">Sun Network</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.sunnxt.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch (Sun NXT)
+              </a>
+            </div>
+          </div>
+
+          <!-- Zee Telugu -->
+          <div class="card" data-name="Zee Telugu" data-category="entertainment">
+            <div class="logo-wrapper">
+              <img src="zee-telugu.jpg" alt="Zee Telugu Logo" />
+            </div>
+            <div>
+              <div class="card-title">Zee Telugu</div>
+              <div class="card-tagline">Zee’s Telugu GEC – serials & shows.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Entertainment</span>
+              <span class="badge">Zee Network</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.zee5.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch (ZEE5)
+              </a>
+            </div>
+          </div>
+
+          <!-- Zee Cinemalu -->
+          <div class="card" data-name="Zee Cinemalu" data-category="movies">
+            <div class="logo-wrapper">
+              <img src="zee-cinemalu.jpg" alt="Zee Cinemalu Logo" />
+            </div>
+            <div>
+              <div class="card-title">Zee Cinemalu</div>
+              <div class="card-tagline">Popular Telugu movie channel.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Movies</span>
+              <span class="badge">Zee Network</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.zee5.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch (ZEE5)
+              </a>
+            </div>
+          </div>
+
+          <!-- ETV Telugu -->
+          <div class="card" data-name="ETV Telugu" data-category="entertainment">
+            <div class="logo-wrapper">
+              <img src="etv-telugu.png" alt="ETV Telugu Logo" />
+            </div>
+            <div>
+              <div class="card-title">ETV Telugu</div>
+              <div class="card-tagline">Classic Telugu GEC with serials & shows.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Entertainment</span>
+              <span class="badge">ETV Network</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.etvwin.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch (ETV Win)
+              </a>
+            </div>
+          </div>
+
+          <!-- ETV Plus -->
+          <div class="card" data-name="ETV Plus" data-category="entertainment">
+            <div class="logo-wrapper">
+              <img src="etv-plus.jpg" alt="ETV Plus Logo" />
+            </div>
+            <div>
+              <div class="card-title">ETV Plus</div>
+              <div class="card-tagline">Comedy & entertainment shows.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Entertainment</span>
+              <span class="badge">ETV Network</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.etvwin.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch (ETV Win)
+              </a>
+            </div>
+          </div>
+
+          <!-- TV9 Telugu -->
+          <div class="card" data-name="TV9 Telugu" data-category="news">
+            <div class="logo-wrapper">
+              <img src="tv-9.png" alt="TV9 Telugu Logo" />
+            </div>
+            <div>
+              <div class="card-title">TV9 Telugu</div>
+              <div class="card-tagline">24x7 Telugu news channel.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">News</span>
+              <span class="badge">Telugu</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.tv9telugu.com/live-tv" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch Live
+              </a>
+            </div>
+          </div>
+
+          <!-- NTV Telugu -->
+          <div class="card" data-name="NTV Telugu" data-category="news">
+            <div class="logo-wrapper">
+              <img src="ntv-telugu.png" alt="NTV Telugu Logo" />
+            </div>
+            <div>
+              <div class="card-title">NTV Telugu</div>
+              <div class="card-tagline">Leading Telugu news channel.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">News</span>
+              <span class="badge">Telugu</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.ntvtelugu.com/live" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch Live
+              </a>
+            </div>
+          </div>
+
+          
+          <!-- Star Sports 1 Telugu -->
+          <div class="card" data-name="Star Sports 1 Telugu" data-category="sports">
+            <div class="logo-wrapper">
+              <img src="ss.jpg" alt="Star Sports Logo" />
+            </div>
+            <div>
+              <div class="card-title">Star Sports 1 Telugu</div>
+              <div class="card-tagline">Cricket & sports with Telugu commentary.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Sports</span>
+              <span class="badge">Telugu</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.hotstar.com/in/sports" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch (Hotstar)
+              </a>
+            </div>
+          </div>
+
+          
+              <!-- Cartoon Network -->
+          <div class="card" data-name="Cartoon Network" data-category="kids">
+            <div class="logo-wrapper">
+              <img src="cc.jpg" alt="Cartoon Network Logo" />
+            </div>
+            <div>
+              <div class="card-title">Cartoon Network</div>
+              <div class="card-tagline">Kids channel with dubbed Telugu shows.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Kids</span>
+              <span class="badge">Toons</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.cartoonnetworkindia.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Visit Site
+              </a>
+            </div>
+          </div>
+
+          <!-- Pogo -->
+          <div class="card" data-name="Pogo" data-category="kids">
+            <div class="logo-wrapper">
+              <img src="pog.png" alt="Pogo Logo" />
+            </div>
+            <div>
+              <div class="card-title">Pogo</div>
+              <div class="card-tagline">Kids entertainment with Indian cartoons.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Kids</span>
+              <span class="badge">Toons</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.pogo.tv" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Visit Site
+              </a>
+            </div>
+          </div>
+
+          <!-- Hungama TV -->
+          <div class="card" data-name="Hungama TV" data-category="kids">
+            <div class="logo-wrapper">
+              <img src="hugaa.png" alt="Hungama TV Logo" />
+            </div>
+            <div>
+              <div class="card-title">Hungama TV</div>
+              <div class="card-tagline">Kids channel with dubbed shows & movies.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Kids</span>
+              <span class="badge">Disney</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.hotstar.com/in/channels/hungama/1260000342" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch (Hotstar)
+              </a>
+            </div>
+          </div>
+
+          <!-- Nickelodeon -->
+          <div class="card" data-name="Nickelodeon Nick" data-category="kids">
+            <div class="logo-wrapper">
+              <img src="dgfh.png" alt="Nickelodeon Logo" />
+            </div>
+            <div>
+              <div class="card-title">Nickelodeon</div>
+              <div class="card-tagline">Kids cartoons & comedy shows (dubbed).</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Kids</span>
+              <span class="badge">Nick</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.voot.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Visit Site
+              </a>
+            </div>
+          </div>
+
+          <!-- Sony Yay -->
+          <div class="card" data-name="Sony Yay" data-category="kids">
+            <div class="logo-wrapper">
+              <img src="ssdfh.jpg" alt="Sony Yay Logo" />
+            </div>
+            <div>
+              <div class="card-title">Sony Yay!</div>
+              <div class="card-tagline">Kids channel from Sony with toons.</div>
+            </div>
+            <div class="meta-row">
+              <span class="badge">Kids</span>
+              <span class="badge">Sony</span>
+            </div>
+            <div class="button-row">
+              <a class="btn-primary" href="https://www.sonyliv.com" target="_blank" rel="noopener">
+                <span class="icon">▶</span> Watch (SonyLIV)
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div id="channelEmpty" class="empty-state" style="display:none;">
+          No TV channels match your search or selected category.
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      Rajesh OTT Hub • All links go to official platforms only.
+    </footer>
+  </div>
+
+  <script>
+    let currentFilter = "all";
+
+    function setCategory(button, category) {
+      currentFilter = category;
+      document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+      button.classList.add("active");
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const allCards = Array.from(document.querySelectorAll(".card"));
+
+      let ottVisible = 0;
+      let channelVisible = 0;
+
+      allCards.forEach(card => {
+        const name = (card.dataset.name || "").toLowerCase();
+        const cat = (card.dataset.category || "").toLowerCase();
+
+        const matchesSearch = !query || name.includes(query);
+        const matchesFilter = currentFilter === "all" || cat.split(" ").includes(currentFilter);
+
+        const visible = matchesSearch && matchesFilter;
+        card.style.display = visible ? "" : "none";
+
+        if (visible) {
+          if (card.closest("#ottGrid")) ottVisible++;
+          if (card.closest("#channelGrid")) channelVisible++;
+        }
+      });
+
+      document.getElementById("ottEmpty").style.display = ottVisible ? "none" : "block";
+      document.getElementById("channelEmpty").style.display = channelVisible ? "none" : "block";
+    }
+
+    // Initial filter on load
+    applyFilters();
+  </script>
+</body>
+</html>
